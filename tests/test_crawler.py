@@ -52,8 +52,8 @@ def test_get_projects_instance_lists_all(mocker):
 def test_clone_repo_injects_token_and_cleans_up(tmp_path, mocker):
     def mock_run(cmd, **kwargs):
         # Create the repo directory that git clone would create
-        # cmd is ["git", "clone", authed_url, repo_path, "--quiet"]
-        repo_path = Path(cmd[3])
+        # cmd is ["git", "clone", "--quiet", authed_url, repo_path]
+        repo_path = Path(cmd[4])
         repo_path.mkdir(parents=True, exist_ok=True)
         return MagicMock(returncode=0)
 
@@ -63,7 +63,7 @@ def test_clone_repo_injects_token_and_cleans_up(tmp_path, mocker):
         assert path.exists()
         run_mock.assert_called_once()
         cmd = run_mock.call_args[0][0]
-        assert "oauth2:mytoken@gitlab.com" in cmd[2]
+        assert "oauth2:mytoken@gitlab.com" in cmd[3]
 
     # After context exits, the temp dir is cleaned up
     assert not path.parent.exists()

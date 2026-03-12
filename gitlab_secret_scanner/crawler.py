@@ -24,10 +24,15 @@ def clone_repo(http_url: str, token: str) -> Iterator[Path]:
     authed_url = http_url.replace("https://", f"https://oauth2:{token}@")
     with tempfile.TemporaryDirectory() as tmpdir:
         repo_path = Path(tmpdir) / "repo"
-        subprocess.run(
-            ["git", "clone", authed_url, str(repo_path), "--quiet"],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
+        try:
+            subprocess.run(
+                ["git", "clone", "--quiet", authed_url, str(repo_path)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        except subprocess.CalledProcessError as e:
+            raise RuntimeError(
+                f"git clone failed for {http_url}: exit {e.returncode}"
+            ) from None
         yield repo_path

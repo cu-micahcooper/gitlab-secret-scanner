@@ -80,7 +80,7 @@ def main(
                     repo_path,
                     project_id=proj.id,
                     project_path=proj.path_with_namespace,
-                    project_url=proj.http_url_to_repo.replace(".git", ""),
+                    project_url=proj.http_url_to_repo.removesuffix(".git"),
                     config_file=Path(gitleaks_config) if gitleaks_config else None,
                     since=since,
                 )
