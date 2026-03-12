@@ -1,4 +1,3 @@
-import hashlib
 from gitlab_secret_scanner.models import Finding
 
 
@@ -40,6 +39,11 @@ def test_finding_fingerprint_differs_on_different_rule():
 def test_finding_to_dict_contains_all_fields():
     f = make_finding()
     d = f.to_dict()
+    expected_keys = {
+        "rule_id", "description", "secret", "file", "line",
+        "commit", "author", "date", "project_id", "project_path", "project_url",
+    }
+    assert set(d.keys()) == expected_keys
     assert d["rule_id"] == "gitlab-pat"
     assert d["project_id"] == 1234
     assert d["line"] == 42
