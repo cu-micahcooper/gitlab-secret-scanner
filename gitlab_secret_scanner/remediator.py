@@ -1,4 +1,6 @@
 import json
+import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,7 +16,12 @@ class StateFile:
         self.path = path
         self._data: dict[str, str] = {}
         if path.exists():
-            self._data = json.loads(path.read_text())
+            try:
+                self._data = json.loads(path.read_text())
+            except (json.JSONDecodeError, OSError):
+                # Corrupt or unreadable state file — start fresh
+                import warnings
+                warnings.warn(f"State file {path} is unreadable; starting fresh.")
 
     def seen(self, fingerprint: str) -> bool:
         return fingerprint in self._data
@@ -23,7 +30,12 @@ class StateFile:
         self._data[fingerprint] = datetime.now(timezone.utc).isoformat()
 
     def save(self) -> None:
-        self.path.write_text(json.dumps(self._data, indent=2))
+        content = json.dumps(self._data, indent=2)
+        dir_ = self.path.parent
+        with tempfile.NamedTemporaryFile("w", dir=dir_, delete=False, suffix=".tmp") as f:
+            f.write(content)
+            tmp_path = f.name
+        os.replace(tmp_path, self.path)
 
 
 def create_issue(gl: gitlab.Gitlab, finding: Finding, dry_run: bool = False) -> str:

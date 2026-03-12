@@ -56,6 +56,18 @@ def test_state_file_loads_existing(tmp_path):
     assert not sf.seen("unknown")
 
 
+def test_state_file_handles_corrupt_file_gracefully(tmp_path):
+    import warnings
+    path = tmp_path / ".scan-state.json"
+    path.write_text("not valid json {{{")
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        sf = StateFile(path)
+    assert not sf.seen("any-fingerprint")  # starts fresh
+    assert len(w) == 1
+    assert "unreadable" in str(w[0].message).lower()
+
+
 # --- create_issue ---
 
 def test_create_issue_dry_run_returns_description():
@@ -122,6 +134,7 @@ def test_mask_variable_masks_matching_unmasked_variable():
     var = MagicMock()
     var.key = "GITLAB_TOKEN"
     var.value = "glpat-xxxxxxxxxxxxxxxxxxxx"
+    var.masked = False
     project.variables.list.return_value = [var]
     gl.projects.get.return_value = project
 
