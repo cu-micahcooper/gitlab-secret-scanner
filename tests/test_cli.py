@@ -93,6 +93,16 @@ def test_findings_exits_one(mocker, tmp_path):
     assert result.exit_code == 1
 
 
+def test_scan_warning_is_surfaced(mocker, tmp_path):
+    _setup_scan(mocker, tmp_path, findings=[])
+    mocker.patch(
+        "gitlab_secret_scanner.cli.scan_repo",
+        return_value=([], "commit abc123 not found; scanned full history"),
+    )
+    result = runner.invoke(main, ["--project", "123", "--token", "tok"])
+    assert "not found" in result.output
+
+
 def test_create_issues_flag_calls_create_issue(mocker, tmp_path):
     _setup_scan(mocker, tmp_path, findings=[make_finding()])
     create_issue_mock = mocker.patch(
@@ -119,6 +129,8 @@ def test_mask_variables_flag_calls_mask_variable(mocker, tmp_path):
     ])
     assert result.exit_code == 1
     mask_mock.assert_called_once()
+    _, call_kwargs = mask_mock.call_args
+    assert call_kwargs.get("dry_run") is False
 
 
 def test_dry_run_passes_flag_to_remediator(mocker, tmp_path):
