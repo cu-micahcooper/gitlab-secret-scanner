@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gitlab-secret-scanner"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "python-gitlab>=4.0",
+    "click>=8.0",
+    "rich>=13.0",
+]
+
+[project.scripts]
+gitlab-scan = "gitlab_secret_scanner.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-mock>=3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
