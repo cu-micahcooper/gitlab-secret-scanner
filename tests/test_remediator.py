@@ -86,6 +86,26 @@ def test_create_issue_creates_confidential_issue():
     assert result == "https://gitlab.com/my-org/backend/api/-/issues/1"
 
 
+def test_create_issue_body_contains_required_fields():
+    gl = MagicMock()
+    project = MagicMock()
+    issue = MagicMock()
+    issue.web_url = "https://gitlab.com/my-org/backend/api/-/issues/1"
+    project.issues.create.return_value = issue
+    gl.projects.get.return_value = project
+
+    finding = make_finding()
+    create_issue(gl, finding, dry_run=False)
+
+    create_args = project.issues.create.call_args[0][0]
+    body = create_args["description"]
+    assert "gitlab-pat" in body
+    assert "config/settings.py" in body
+    assert "42" in body
+    assert "a3f9c12" in body
+    assert "Rotate" in body  # remediation guidance present
+
+
 # --- mask_variable ---
 
 def test_mask_variable_dry_run_returns_description():
